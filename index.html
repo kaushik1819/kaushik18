@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAUSHIK — Personal OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --cream:#f5f0e8;--cream2:#ede7d9;--cream3:#e0d8c8;
+  --ink:#1a1410;--ink2:#3d3228;--ink3:#6b5a47;--ink4:#9c8878;
+  --gold:#c9973a;--gold2:#e8b84b;--gold3:#f5d98a;
+  --rust:#b84c2a;--rust2:#d4603a;
+  --sage:#4a6741;--sage2:#6b9464;
+  --blue:#2a4a7a;--blue2:#3d6aad;
+  --border:#d4c9b5;--border2:#c0b09a;
+  --shadow:rgba(26,20,16,0.08);
+  --font-head:'Playfair Display',serif;
+  --font-body:'Space Grotesk',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --sidebar:260px;
+}
+html,body{height:100%;overflow:hidden;-webkit-overflow-scrolling:touch}
+body{background:var(--cream);color:var(--ink);font-family:var(--font-body);font-size:14px}
+
+/* ─── MOBILE NAV ─── */
+.mobile-header{display:none;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--ink);position:fixed;top:0;left:0;right:0;z-index:200}
+.mobile-logo{font-family:var(--font-head);font-size:18px;color:var(--gold2);font-style:italic}
+.hamburger{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:4px}
+.hamburger span{width:22px;height:2px;background:var(--cream);border-radius:1px;transition:all .3s}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(4px,4px)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(4px,-4px)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:149}
+.overlay.show{display:block}
+
+/* ─── LAYOUT ─── */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:var(--sidebar);min-width:var(--sidebar);background:var(--ink);display:flex;flex-direction:column;overflow-y:auto;position:relative;z-index:150;transition:transform .3s}
+.main{flex:1;overflow-y:auto;background:var(--cream);position:relative}
+
+/* ─── SIDEBAR ─── */
+.sidebar-top{padding:24px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.user-name{font-family:var(--font-head);font-size:22px;color:var(--gold2);font-style:italic;line-height:1.2}
+.user-sub{font-size:10px;color:var(--ink4);font-family:var(--font-mono);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.live-clock{font-family:var(--font-mono);font-size:13px;color:var(--gold);margin-top:10px;letter-spacing:1px}
+.live-date{font-size:10px;color:var(--ink4);margin-top:2px;font-family:var(--font-mono)}
+
+.nav-section{font-size:9px;color:var(--ink3);font-family:var(--font-mono);padding:16px 20px 6px;letter-spacing:2px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;color:var(--ink4);font-size:13px;font-weight:500;transition:all .2s;border-left:3px solid transparent;position:relative}
+.nav-item:hover{background:rgba(255,255,255,0.04);color:var(--cream2)}
+.nav-item.active{background:rgba(201,151,58,0.12);color:var(--gold2);border-left-color:var(--gold)}
+.nav-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--rust);color:#fff;font-size:9px;font-family:var(--font-mono);padding:2px 6px;border-radius:3px}
+
+/* ─── PAGES ─── */
+.page{display:none;padding:28px 28px;min-height:100%;animation:fadeIn .25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ─── PAGE HEADER ─── */
+.page-header{margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.page-header h2{font-family:var(--font-head);font-size:28px;font-weight:700;color:var(--ink);line-height:1.2}
+.page-header p{font-size:13px;color:var(--ink3);margin-top:4px}
+
+/* ─── CARDS ─── */
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px var(--shadow)}
+.card-sm{background:var(--cream2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px}
+.card-title{font-size:10px;font-family:var(--font-mono);color:var(--ink3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;font-weight:500}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* ─── STATS ─── */
+.stat{background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px;box-shadow:0 1px 4px var(--shadow)}
+.stat-label{font-size:9px;font-family:var(--font-mono);color:var(--ink4);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.stat-val{font-family:var(--font-head);font-size:30px;font-weight:700;color:var(--ink);line-height:1}
+.stat-sub{font-size:11px;color:var(--ink3);margin-top:6px}
+.stat.danger .stat-val{color:var(--rust)}
+.stat.warn .stat-val{color:var(--gold)}
+.stat.ok .stat-val{color:var(--sage)}
+.stat.info .stat-val{color:var(--blue)}
+
+/* ─── ALERT ─── */
+.alert{border-radius:10px;padding:14px 16px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-start}
+.alert.danger{background:#fdf0ed;border:1px solid #e8c4bb}
+.alert.info{background:#edf2fa;border:1px solid #b8cde8}
+.alert.success{background:#eef5ec;border:1px solid #b8d9b2}
+.alert-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.alert-text{font-size:12px;color:var(--ink2);line-height:1.6}
+.alert-text strong{color:var(--rust)}
+
+/* ─── DEADLINES ─── */
+.deadline-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:8px;background:var(--cream2);border:1px solid var(--border);margin-bottom:8px;cursor:pointer;transition:all .2s}
+.deadline-row:hover{border-color:var(--gold);box-shadow:0 2px 8px var(--shadow)}
+.dl-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.dl-dot.crit{background:var(--rust);box-shadow:0 0 6px rgba(184,76,42,0.4)}
+.dl-dot.warn{background:var(--gold)}
+.dl-dot.ok{background:var(--sage)}
+.dl-name{font-size:13px;font-weight:600;color:var(--ink);flex:1}
+.dl-type{font-size:11px;color:var(--ink3);margin-top:1px}
+.dl-days{font-family:var(--font-mono);font-size:12px;font-weight:500;text-align:right}
+.dl-days.crit{color:var(--rust)}
+.dl-days.warn{color:var(--gold)}
+.dl-days.ok{color:var(--sage)}
+.dl-date{font-size:10px;color:var(--ink4);text-align:right}
+
+/* ─── PROGRESS BAR ─── */
+.pbar{height:4px;background:var(--cream3);border-radius:2px;overflow:hidden;margin-top:8px}
+.pfill{height:100%;border-radius:2px;transition:width .6s ease}
+
+/* ─── SCHEDULE ─── */
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;overflow-x:auto}
+.day-col{background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;min-height:240px}
+.day-label{font-size:10px;font-family:var(--font-mono);color:var(--ink3);text-transform:uppercase;letter-spacing:1px;text-align:center;margin-bottom:10px;font-weight:500}
+.day-label.today{color:var(--gold);font-weight:700}
+.block{border-radius:5px;padding:5px 7px;margin-bottom:4px;font-size:10px;line-height:1.4}
+.block .btime{font-family:var(--font-mono);font-size:8px;color:rgba(0,0,0,0.4);display:block;margin-bottom:1px}
+.block .blabel{font-weight:600;font-size:10px}
+.b-gym{background:#e8f4e8;border-left:3px solid var(--sage)}
+.b-study{background:#edf0fa;border-left:3px solid var(--blue)}
+.b-sleep{background:#e8eef8;border-left:3px solid #6688bb}
+.b-fam{background:#fdf6e8;border-left:3px solid var(--gold)}
+.b-class{background:#fdf0ed;border-left:3px solid var(--rust)}
+.b-club{background:#f5ede8;border-left:3px solid var(--rust2)}
+.b-gf{background:#fde8f0;border-left:3px solid #c06090}
+
+/* ─── TIMER ─── */
+.timer-wrap{text-align:center;padding:20px 0}
+.timer-ring-wrap{position:relative;width:200px;height:200px;margin:0 auto 20px}
+.timer-ring-wrap svg{position:absolute;top:0;left:0;width:100%;height:100%;transform:rotate(-90deg)}
+.timer-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.timer-num{font-family:var(--font-mono);font-size:44px;font-weight:500;color:var(--ink);letter-spacing:-2px}
+.timer-mode{font-size:9px;font-family:var(--font-mono);color:var(--ink4);text-transform:uppercase;letter-spacing:2px;margin-top:4px}
+.mode-tabs{display:flex;gap:6px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+.mode-tab{padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:var(--cream2);color:var(--ink3);font-family:var(--font-mono);transition:all .2s}
+.mode-tab.active{background:var(--ink);color:var(--gold2);border-color:var(--ink)}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{padding:9px 22px;border-radius:8px;border:1px solid var(--border2);background:var(--cream2);color:var(--ink2);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:var(--font-mono)}
+.btn:hover{background:var(--ink);color:var(--gold2);border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--gold2);border-color:var(--ink)}
+.btn.primary:hover{background:var(--ink2)}
+.btn.gold{background:var(--gold);color:#fff;border-color:var(--gold)}
+.btn.gold:hover{background:var(--gold2)}
+
+/* ─── AI STUDY ─── */
+.subject-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.pill{padding:6px 14px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:var(--cream2);color:var(--ink3);transition:all .2s;font-family:var(--font-mono)}
+.pill.active{background:var(--ink);color:var(--gold2);border-color:var(--ink)}
+.qtype-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.q-output{background:var(--cream2);border:1px solid var(--border);border-radius:10px;padding:16px;min-height:120px;font-size:13px;color:var(--ink2);line-height:1.7;white-space:pre-wrap}
+.q-output.loading{color:var(--ink4);font-style:italic;display:flex;align-items:center;gap:8px}
+.thinking-dots span{animation:blink 1.4s infinite;font-size:20px;color:var(--gold)}
+.thinking-dots span:nth-child(2){animation-delay:.2s}
+.thinking-dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:0}40%{opacity:1}}
+
+/* ─── FLASHCARDS ─── */
+.fc-card{perspective:1000px;cursor:pointer;margin-bottom:16px}
+.fc-inner{position:relative;width:100%;min-height:160px;transition:transform .5s;transform-style:preserve-3d}
+.fc-card.flipped .fc-inner{transform:rotateY(180deg)}
+.fc-front,.fc-back{position:absolute;width:100%;min-height:160px;backface-visibility:hidden;border-radius:12px;padding:24px;display:flex;align-items:center;justify-content:center;text-align:center}
+.fc-front{background:#fff;border:2px solid var(--border2)}
+.fc-back{background:var(--ink);color:var(--gold2);transform:rotateY(180deg)}
+.fc-front-text{font-size:16px;font-weight:600;color:var(--ink);line-height:1.5}
+.fc-back-text{font-size:14px;line-height:1.6}
+.fc-hint{font-size:10px;color:var(--ink4);text-align:center;margin-bottom:8px;font-family:var(--font-mono)}
+.fc-actions{display:flex;gap:8px;margin-top:10px}
+.fc-add-form{display:flex;flex-direction:column;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+
+/* ─── SLEEP ─── */
+.sleep-step{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:7px;margin-bottom:6px;font-size:12px}
+.sleep-step.current{background:#fdf6e8;border:1px solid var(--gold);color:var(--ink)}
+.sleep-step.done{background:#eef5ec;border:1px solid var(--sage2);color:var(--ink3)}
+.sleep-step.future{background:var(--cream2);border:1px solid var(--border);color:var(--ink4)}
+.sleep-step .target{font-family:var(--font-mono);font-size:11px;font-weight:500}
+
+/* ─── PEAK ─── */
+.peak-slot{background:var(--cream2);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center}
+.peak-slot .ptime{font-size:10px;font-family:var(--font-mono);color:var(--ink4);margin-bottom:8px}
+.peak-slot .pscore{font-family:var(--font-head);font-size:22px;font-weight:700;color:var(--ink3);margin-bottom:6px}
+.peak-slot.rated .pscore{color:var(--gold)}
+.peak-rating-btns{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+.prb{width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);background:#fff;font-size:11px;font-weight:600;cursor:pointer;color:var(--ink3);display:flex;align-items:center;justify-content:center;transition:all .2s}
+.prb:hover,.prb.sel{background:var(--gold);color:#fff;border-color:var(--gold)}
+
+/* ─── NOISE ─── */
+.noise-bars{display:flex;gap:3px;align-items:flex-end;height:60px;justify-content:center;margin:16px 0}
+.nb{width:5px;border-radius:3px;background:var(--gold);animation:noiseAnim .8s ease-in-out infinite alternate}
+@keyframes noiseAnim{from{height:15%}to{height:100%}}
+.nb.paused{animation-play-state:paused}
+
+/* ─── COACH ─── */
+.coach-msg{background:linear-gradient(135deg,var(--ink) 0%,var(--ink2) 100%);border-radius:14px;padding:24px;color:var(--cream2);position:relative;overflow:hidden;margin-bottom:16px}
+.coach-msg::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(201,151,58,0.1)}
+.coach-quote{font-family:var(--font-head);font-size:18px;font-style:italic;line-height:1.5;color:var(--gold3);position:relative;z-index:1}
+.coach-attr{font-size:11px;color:var(--ink4);margin-top:12px;font-family:var(--font-mono);position:relative;z-index:1}
+
+/* ─── INPUT ─── */
+input[type=text],input[type=number],textarea,select{background:#fff;border:1px solid var(--border2);border-radius:8px;color:var(--ink);padding:8px 12px;font-size:13px;font-family:var(--font-body);width:100%;outline:none;transition:border .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,151,58,0.1)}
+textarea{resize:vertical}
+
+/* ─── TAGS ─── */
+.tag{display:inline-block;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:600;font-family:var(--font-mono);margin:2px}
+.t-red{background:#fdf0ed;color:var(--rust)}
+.t-gold{background:#fdf6e8;color:#8a6020}
+.t-sage{background:#eef5ec;color:var(--sage)}
+.t-blue{background:#edf2fa;color:var(--blue)}
+.t-ink{background:var(--cream2);color:var(--ink2)}
+
+/* ─── NOTION ─── */
+.notion-link{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:8px;background:var(--cream2);border:1px solid var(--border);margin-bottom:8px;cursor:pointer;transition:all .2s;text-decoration:none}
+.notion-link:hover{border-color:var(--gold);background:#fff}
+.notion-link-icon{font-size:18px;flex-shrink:0}
+.notion-link-text{font-size:13px;font-weight:600;color:var(--ink)}
+.notion-link-sub{font-size:11px;color:var(--ink3);margin-top:2px}
+.notion-link-arrow{margin-left:auto;color:var(--ink4);font-size:14px}
+
+/* ─── SUBJECT ROWS ─── */
+.subj-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.subj-row:last-child{border-bottom:none}
+.subj-name{font-size:12px;font-weight:600;color:var(--ink);width:175px;flex-shrink:0}
+.subj-hrs-input{width:55px}
+.subj-bar{flex:1;height:5px;background:var(--cream3);border-radius:3px;overflow:hidden}
+.subj-fill{height:100%;border-radius:3px}
+.subj-pct{font-family:var(--font-mono);font-size:11px;color:var(--ink3);width:30px;text-align:right}
+
+/* ─── SCROLLBAR ─── */
+.main::-webkit-scrollbar,.sidebar::-webkit-scrollbar{width:4px}
+.main::-webkit-scrollbar-track,.sidebar::-webkit-scrollbar-track{background:transparent}
+.main::-webkit-scrollbar-thumb{background:var(--cream3);border-radius:2px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:768px){
+  .app{flex-direction:column}
+  .mobile-header{display:flex}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:80%;max-width:280px;transform:translateX(-100%);z-index:151;padding-top:60px}
+  .sidebar.open{transform:translateX(0)}
+  .main{padding-top:52px;height:100vh;overflow-y:auto}
+  .page{padding:16px}
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+  .week-grid{grid-template-columns:repeat(3,1fr)}
+  .page-header h2{font-size:22px}
+  .stat-val{font-size:24px}
+  .timer-num{font-size:36px}
+}
+@media(max-width:480px){
+  .week-grid{grid-template-columns:repeat(2,1fr)}
+  .fc-front-text{font-size:14px}
+}
+/* Bottom nav for mobile */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--ink);border-top:1px solid rgba(255,255,255,0.1);z-index:200;padding:6px 0 8px}
+.bottom-nav-items{display:flex;justify-content:space-around;align-items:center}
+.bnav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;cursor:pointer;border:none;background:none;color:var(--ink4);font-size:9px;font-family:var(--font-body);font-weight:600;text-transform:uppercase;letter-spacing:.5px;transition:color .2s;-webkit-tap-highlight-color:transparent}
+.bnav-item:active,.bnav-item.active{color:var(--gold2)}
+.bnav-icon{font-size:20px;line-height:1}
+@media(max-width:768px){
+  .bottom-nav{display:block}
+  .main{padding-bottom:70px}
+}
+</style>
+</head>
+<body>
+
+<!-- MOBILE HEADER -->
+<div class="mobile-header">
+  <div class="mobile-logo">Kaushik</div>
+  <button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-top">
+    <div class="user-name">Kaushik</div>
+    <div class="user-sub">Personal OS · 2026</div>
+    <div class="live-clock" id="live-clock">--:--:--</div>
+    <div class="live-date" id="live-date">Loading...</div>
+  </div>
+
+  <div class="nav-section">Command</div>
+  <div class="nav-item active" onclick="nav('dashboard',this)"><div class="nav-icon">⚡</div>Dashboard<span class="nav-badge" id="crisis-badge">CRISIS</span></div>
+  <div class="nav-item" onclick="nav('schedule',this)"><div class="nav-icon">📅</div>Schedule</div>
+  <div class="nav-item" onclick="nav('deadlines',this)"><div class="nav-icon">🎯</div>Deadlines</div>
+
+  <div class="nav-section">Study</div>
+  <div class="nav-item" onclick="nav('ai',this)"><div class="nav-icon">🤖</div>AI Study Questions</div>
+  <div class="nav-item" onclick="nav('flashcards',this)"><div class="nav-icon">🃏</div>Flashcards</div>
+  <div class="nav-item" onclick="nav('studywithme',this)"><div class="nav-icon">🧠</div>Study With Me</div>
+  <div class="nav-item" onclick="nav('timer',this)"><div class="nav-icon">⏱</div>Deep Work Timer</div>
+  <div class="nav-item" onclick="nav('subjects',this)"><div class="nav-icon">📚</div>Subjects</div>
+
+  <div class="nav-section">Life</div>
+  <div class="nav-item" onclick="nav('sleep',this)"><div class="nav-icon">😴</div>Sleep Fix</div>
+  <div class="nav-item" onclick="nav('peak',this)"><div class="nav-icon">⚡</div>Peak Hours</div>
+  <div class="nav-item" onclick="nav('noise',this)"><div class="nav-icon">🎵</div>Brown Noise</div>
+  <div class="nav-item" onclick="nav('tools',this)"><div class="nav-icon">🔗</div>Tools & Notion</div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="main">
+
+<!-- ════════════════════════════════════════
+     DASHBOARD
+════════════════════════════════════════ -->
+<div class="page active" id="page-dashboard">
+  <div class="page-header">
+    <h2 id="greeting">Good morning, Kaushik.</h2>
+    <p id="dash-sub">Here's your command view for today.</p>
+  </div>
+
+  <div class="coach-msg" id="daily-coach">
+    <div class="coach-quote" id="coach-quote">Loading your daily message...</div>
+    <div class="coach-attr" id="coach-attr">— Your Coach</div>
+  </div>
+
+  <div class="alert danger" id="crisis-alert">
+    <div class="alert-icon">🚨</div>
+    <div class="alert-text">
+      <strong>CRISIS WEEK.</strong> Management Leadership due in <strong id="ml-cd">—</strong> days. Cost Accounting in <strong id="ca-cd">—</strong>. Business Law in <strong id="bl-cd">—</strong>. Every free block this week is a study block.
+    </div>
+  </div>
+
+  <div class="grid-4" style="margin-bottom:20px">
+    <div class="stat danger"><div class="stat-label">Next Deadline</div><div class="stat-val" id="s-next">2</div><div class="stat-sub">days — Mgmt Leadership</div></div>
+    <div class="stat warn"><div class="stat-label">Days to Finals</div><div class="stat-val" id="s-finals">29</div><div class="stat-sub">Business Law (Apr 17)</div></div>
+    <div class="stat info"><div class="stat-label">Study Streak</div><div class="stat-val" id="s-streak">0</div><div class="stat-sub">days in a row</div></div>
+    <div class="stat ok"><div class="stat-label">Sessions Today</div><div class="stat-val" id="s-sessions">0</div><div class="stat-sub">deep work blocks</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">🔥 Priority Queue</div>
+      <div class="deadline-row" onclick="nav('studywithme',null)"><div class="dl-dot crit"></div><div><div class="dl-name">Management Leadership</div><div class="dl-type">Assignment — record video</div></div><div><div class="dl-days crit" id="ml-d">2d</div><div class="dl-date">Mar 21</div></div></div>
+      <div class="deadline-row"><div class="dl-dot crit"></div><div><div class="dl-name">Cost Accounting</div><div class="dl-type">Assignment</div></div><div><div class="dl-days crit" id="ca-d">6d</div><div class="dl-date">Mar 25</div></div></div>
+      <div class="deadline-row"><div class="dl-dot warn"></div><div><div class="dl-name">Business Law 2</div><div class="dl-type">Assignment</div></div><div><div class="dl-days warn" id="bl-d">7d</div><div class="dl-date">Mar 26</div></div></div>
+      <div class="deadline-row"><div class="dl-dot ok"></div><div><div class="dl-name">French + Int. Finance</div><div class="dl-type">Weekly Thursday</div></div><div><div class="dl-days ok">Thu</div><div class="dl-date">Recurring</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 Today's Plan</div>
+      <div id="todays-plan">Loading...</div>
+      <div style="margin-top:12px;padding:10px;background:var(--cream2);border-radius:8px">
+        <div style="font-size:10px;font-family:var(--font-mono);color:var(--ink4);margin-bottom:4px">GYM TODAY</div>
+        <div id="gym-today" style="font-size:13px;font-weight:600;color:var(--sage)"></div>
+        <div style="font-size:10px;font-family:var(--font-mono);color:var(--ink4);margin-top:10px;margin-bottom:4px">SLEEP TARGET</div>
+        <div id="sleep-target" style="font-size:12px;color:var(--blue2)"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCHEDULE
+════════════════════════════════════════ -->
+<div class="page" id="page-schedule">
+  <div class="page-header"><h2>Weekly Schedule</h2><p>Your life, engineered.</p></div>
+  <div class="card" style="margin-bottom:12px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="tag t-sage">GYM</span><span class="tag t-blue">STUDY</span><span class="tag t-ink">SLEEP</span><span class="tag t-gold">FAMILY</span><span class="tag t-red">CLASS</span>
+    </div>
+  </div>
+  <div class="card" style="overflow-x:auto">
+    <div class="week-grid">
+      <div class="day-col"><div class="day-label" id="dl-mon">MON</div>
+        <div class="block b-sleep"><span class="btime">00:00–08:30</span><span class="blabel">Sleep</span></div>
+        <div class="block b-study"><span class="btime">09:00–11:00</span><span class="blabel">Study</span></div>
+        <div class="block b-fam"><span class="btime">14:00–15:00</span><span class="blabel">Family</span></div>
+        <div class="block b-study"><span class="btime">15:30–17:00</span><span class="blabel">Study</span></div>
+        <div class="block b-gym"><span class="btime">17:30–18:45</span><span class="blabel">💪 Chest+Tri</span></div>
+        <div class="block b-gf"><span class="btime">19:30–21:30</span><span class="blabel">GF call</span></div>
+        <div class="block b-study"><span class="btime">21:30–23:30</span><span class="blabel">Study</span></div>
+      </div>
+      <div class="day-col"><div class="day-label" id="dl-tue">TUE</div>
+        <div class="block b-sleep"><span class="btime">00:00–08:00</span><span class="blabel">Sleep</span></div>
+        <div class="block b-class"><span class="btime">08:30–10:30</span><span class="blabel">📚 CLASS</span></div>
+        <div class="block b-study"><span class="btime">11:00–13:00</span><span class="blabel">Study</span></div>
+        <div class="block b-fam"><span class="btime">14:00–15:00</span><span class="blabel">Family</span></div>
+        <div class="block b-study"><span class="btime">15:30–17:00</span><span class="blabel">Study</span></div>
+        <div class="block b-gym"><span class="btime">20:00–21:00</span><span class="blabel">💪 Bi+Back</span></div>
+        <div class="block b-gf"><span class="btime">21:30–23:00</span><span class="blabel">GF call</span></div>
+      </div>
+      <div class="day-col"><div class="day-label" id="dl-wed">WED</div>
+        <div class="block b-sleep"><span class="btime">00:00–09:00</span><span class="blabel">Sleep</span></div>
+        <div class="block b-study"><span class="btime">09:30–13:00</span><span class="blabel">Deep study</span></div>
+        <div class="block b-fam"><span class="btime">14:00–15:00</span><span class="blabel">Family</span></div>
+        <div class="block b-club"><span class="btime">17:30–19:30</span><span class="blabel">Club</span></div>
+        <div class="block b-gym"><span class="btime">20:00–21:00</span><span class="blabel">💪 Legs+Abs</span></div>
+        <div class="block b-gf"><span class="btime">21:30–23:00</span><span class="blabel">GF call</span></div>
+      </div>
+      <div class="day-col"><div class="day-label" id="dl-thu">THU</div>
+        <div class="block b-sleep"><span class="btime">00:00–09:00</span><span class="blabel">Sleep</span></div>
+        <div class="block b-study"><span class="btime">09:30–12:00</span><span class="blabel">French+Finance</span></div>
+        <div class="block b-fam"><span class="btime">14:00–15:00</span><span class="blabel">Family</span></div>
+        <div class="block b-study"><span class="btime">15:00–18:00</span><span class="blabel">Study</span></div>
+        <div class="block b-gym"><span class="btime">20:00–21:00</span><span class="blabel">💪 Chest+Tri</span></div>
+        <div class="block b-gf"><span class="btime">21:30–23:00</span><span class="blabel">GF call</span></div>
+      </div>
+      <div class="day-col"><div class="day-label" id="dl-fri">FRI</div>
+        <div class="block b-sleep"><span class="btime">00:00–08:30</span><span class="blabel">Sleep ⚠️</span></div>
+        <div class="block b-class"><span class="btime">10:30–12:30</span><span class="blabel">📚 CLASS</span></div>
+        <div class="block b-study"><span class="btime">12:30–14:00</span><span class="blabel">Study</span></div>
+        <div class="block b-club"><span class="btime">14:30–16:30</span><span class="blabel">Club</span></div>
+        <div class="block b-gym"><span class="btime">20:00–21:00</span><span class="blabel">💪 Bi+Back</span></div>
+        <div class="block b-gf"><span class="btime">21:30–23:00</span><span class="blabel">GF call</span></div>
+      </div>
+      <div class="day-col"><div class="day-label" id="dl-sat">SAT</div>
+        <div class="block b-sleep"><span class="btime">00:00–09:00</span><span class="blabel">Sleep</span></div>
+        <div class="block b-study"><span class="btime">09:30–13:00</span><span class="blabel">Heavy study</span></div>
+        <div class="block b-study"><span class="btime">14:00–17:00</span><span class="blabel">Study</span></div>
+        <div class="block b-gym"><span class="btime">20:00–21:00</span><span class="blabel">💪 Legs+Shoulders</span></div>
+        <div class="block b-gf"><span class="btime">21:30–23:00</span><span class="blabel">GF call</span></div>
+      </div>
+      <div class="day-col"><div class="day-label" id="dl-sun">SUN</div>
+        <div class="block b-sleep"><span class="btime">00:00–09:00</span><span class="blabel">Sleep</span></div>
+        <div class="block b-study"><span class="btime">10:00–13:00</span><span class="blabel">Week review</span></div>
+        <div class="block b-study"><span class="btime">14:00–17:00</span><span class="blabel">Prep next week</span></div>
+        <div class="block b-gf"><span class="btime">19:00–21:00</span><span class="blabel">GF time</span></div>
+        <div class="block b-sleep"><span class="btime">22:30+</span><span class="blabel">Wind down</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     DEADLINES
+════════════════════════════════════════ -->
+<div class="page" id="page-deadlines">
+  <div class="page-header"><h2>Deadline War Room</h2><p>Every countdown from today, March 19 2026.</p></div>
+  <div class="card">
+    <div class="card-title">📋 Assignments</div>
+    <div class="deadline-row"><div class="dl-dot crit"></div><div style="flex:1"><div class="dl-name">Management Leadership</div><div class="dl-type">Video presentation assignment</div><div class="pbar"><div class="pfill" style="width:10%;background:var(--rust)"></div></div></div><div style="text-align:right"><div class="dl-days crit" id="ml-dd">—</div><div class="dl-date">March 21, 2026</div></div></div>
+    <div class="deadline-row"><div class="dl-dot crit"></div><div style="flex:1"><div class="dl-name">Cost Accounting</div><div class="dl-type">Assignment</div><div class="pbar"><div class="pfill" style="width:15%;background:var(--gold)"></div></div></div><div style="text-align:right"><div class="dl-days crit" id="ca-dd">—</div><div class="dl-date">March 25, 2026</div></div></div>
+    <div class="deadline-row"><div class="dl-dot warn"></div><div style="flex:1"><div class="dl-name">Business Law 2</div><div class="dl-type">Assignment</div><div class="pbar"><div class="pfill" style="width:10%;background:var(--blue2)"></div></div></div><div style="text-align:right"><div class="dl-days warn" id="bl-dd">—</div><div class="dl-date">March 26, 2026</div></div></div>
+    <div class="deadline-row"><div class="dl-dot ok"></div><div><div class="dl-name">French + Int. Cases in Finance</div><div class="dl-type">Recurring every Thursday</div></div><div><div class="dl-days ok">Thu</div><div class="dl-date">Weekly</div></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🏆 Final Exams</div>
+    <div class="grid-2">
+      <div class="stat danger"><div class="stat-label">Business Law 2</div><div class="stat-val" id="bl-exam">—</div><div class="stat-sub">April 17, 2026</div></div>
+      <div class="stat warn"><div class="stat-label">Cost Accounting</div><div class="stat-val" id="ca-exam">—</div><div class="stat-sub">April 24, 2026</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     AI STUDY QUESTIONS
+════════════════════════════════════════ -->
+<div class="page" id="page-ai">
+  <div class="page-header"><h2>AI Study Questions</h2><p>Powered by Claude — generates exam questions, MCQs, and case studies for your subjects.</p></div>
+  <div class="card">
+    <div class="card-title">Subject</div>
+    <div class="subject-pills" id="ai-subject-pills">
+      <div class="pill active" onclick="selectAiSubject(this,'Management Leadership')">Mgmt Leadership</div>
+      <div class="pill" onclick="selectAiSubject(this,'Cost Accounting')">Cost Accounting</div>
+      <div class="pill" onclick="selectAiSubject(this,'Business Law 2')">Business Law 2</div>
+      <div class="pill" onclick="selectAiSubject(this,'French')">French</div>
+      <div class="pill" onclick="selectAiSubject(this,'Integrated Cases in Finance')">Int. Finance</div>
+    </div>
+    <div class="card-title">Question Type</div>
+    <div class="qtype-tabs" id="ai-qtype-tabs">
+      <div class="pill active" onclick="selectQtype(this,'mcq')">MCQ</div>
+      <div class="pill" onclick="selectQtype(this,'exam')">Exam-style</div>
+      <div class="pill" onclick="selectQtype(this,'case')">Case Study</div>
+      <div class="pill" onclick="selectQtype(this,'feynman')">Explain Simply</div>
+      <div class="pill" onclick="selectQtype(this,'flashcard')">Flashcard Q</div>
+    </div>
+    <div class="card-title" style="margin-top:8px">Focus Topic (optional)</div>
+    <input type="text" id="ai-topic" placeholder="e.g. consideration in contract law, absorption costing..." style="margin-bottom:14px">
+    <button class="btn gold" onclick="generateQuestion()" style="width:100%">✨ Generate Questions</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Generated Questions</div>
+    <div class="q-output" id="q-output">Your AI-generated study questions will appear here. Select a subject, choose a question type, and click Generate.</div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn" onclick="saveToFlashcards()" style="flex:1">💾 Save to Flashcards</button>
+      <button class="btn" onclick="copyQ()" style="flex:1">📋 Copy</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     FLASHCARDS
+════════════════════════════════════════ -->
+<div class="page" id="page-flashcards">
+  <div class="page-header"><h2>Flashcard Bank</h2><p>Your personal study cards — saved in your browser.</p></div>
+  <div class="grid-2">
+    <div>
+      <div class="card">
+        <div class="card-title">📖 Study Mode</div>
+        <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap" id="fc-filter-pills">
+          <div class="pill active" onclick="filterFC(this,'All')">All</div>
+          <div class="pill" onclick="filterFC(this,'Management Leadership')">Mgmt</div>
+          <div class="pill" onclick="filterFC(this,'Cost Accounting')">Accounting</div>
+          <div class="pill" onclick="filterFC(this,'Business Law 2')">Law</div>
+          <div class="pill" onclick="filterFC(this,'French')">French</div>
+          <div class="pill" onclick="filterFC(this,'Integrated Cases in Finance')">Finance</div>
+        </div>
+        <div class="fc-hint">Tap card to reveal answer</div>
+        <div class="fc-card" id="current-fc" onclick="flipCard()">
+          <div class="fc-inner" id="fc-inner">
+            <div class="fc-front"><div class="fc-front-text" id="fc-front-text">Add some flashcards to get started!</div></div>
+            <div class="fc-back"><div class="fc-back-text" id="fc-back-text">—</div></div>
+          </div>
+        </div>
+        <div class="btns" style="margin-top:10px">
+          <button class="btn" onclick="prevCard()">← Prev</button>
+          <span style="font-family:var(--font-mono);font-size:12px;color:var(--ink3);padding:9px 0" id="fc-counter">0 / 0</span>
+          <button class="btn" onclick="nextCard()">Next →</button>
+        </div>
+        <div class="btns" style="margin-top:8px">
+          <button class="btn" style="flex:1;color:var(--rust)" onclick="markHard()">😰 Hard</button>
+          <button class="btn" style="flex:1;color:var(--sage)" onclick="markEasy()">✅ Got it</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">➕ Add New Card</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div>
+            <div style="font-size:11px;color:var(--ink3);margin-bottom:4px">Subject</div>
+            <select id="fc-subject">
+              <option>Management Leadership</option>
+              <option>Cost Accounting</option>
+              <option>Business Law 2</option>
+              <option>French</option>
+              <option>Integrated Cases in Finance</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--ink3);margin-bottom:4px">Question / Front</div>
+            <textarea id="fc-q" rows="3" placeholder="What is consideration in contract law?"></textarea>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--ink3);margin-bottom:4px">Answer / Back</div>
+            <textarea id="fc-a" rows="3" placeholder="Something of value exchanged between parties..."></textarea>
+          </div>
+          <button class="btn primary" onclick="addFlashcard()">Add Card</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📊 Bank Stats</div>
+        <div class="grid-2" style="gap:8px">
+          <div style="text-align:center;padding:12px;background:var(--cream2);border-radius:8px">
+            <div style="font-family:var(--font-head);font-size:24px;font-weight:700;color:var(--ink)" id="fc-total">0</div>
+            <div style="font-size:10px;color:var(--ink4);font-family:var(--font-mono)">TOTAL CARDS</div>
+          </div>
+          <div style="text-align:center;padding:12px;background:var(--cream2);border-radius:8px">
+            <div style="font-family:var(--font-head);font-size:24px;font-weight:700;color:var(--rust)" id="fc-hard">0</div>
+            <div style="font-size:10px;color:var(--ink4);font-family:var(--font-mono)">NEED REVIEW</div>
+          </div>
+        </div>
+        <button class="btn" style="width:100%;margin-top:10px;color:var(--rust)" onclick="clearHard()">Reset Hard Cards</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     STUDY WITH ME
+════════════════════════════════════════ -->
+<div class="page" id="page-studywithme">
+  <div class="page-header"><h2>Study With Me</h2><p>Pick your subject, technique, and go.</p></div>
+  <div class="grid-2">
+    <div>
+      <div class="card">
+        <div class="card-title">Subject</div>
+        <select id="swm-subject" style="margin-bottom:14px">
+          <option>Management Leadership</option>
+          <option>Cost Accounting</option>
+          <option>Business Law 2</option>
+          <option>French</option>
+          <option>Integrated Cases in Finance</option>
+        </select>
+        <div class="card-title">Technique</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="card-sm" id="tech-feynman" style="cursor:pointer;border-color:var(--gold)" onclick="selectTech(this,'feynman')">
+            <div style="font-size:13px;font-weight:600;color:var(--ink)">🧠 Feynman Technique</div>
+            <div style="font-size:11px;color:var(--ink3);margin-top:4px">Explain it simply. Find gaps. Re-study gaps.</div>
+          </div>
+          <div class="card-sm" id="tech-active" style="cursor:pointer" onclick="selectTech(this,'active')">
+            <div style="font-size:13px;font-weight:600;color:var(--ink)">🃏 Active Recall</div>
+            <div style="font-size:11px;color:var(--ink3);margin-top:4px">Cover notes. Recall. Check. Repeat.</div>
+          </div>
+          <div class="card-sm" id="tech-exam" style="cursor:pointer" onclick="selectTech(this,'exam')">
+            <div style="font-size:13px;font-weight:600;color:var(--ink)">📝 Exam Practice</div>
+            <div style="font-size:11px;color:var(--ink3);margin-top:4px">Timed MCQs, essays, case studies.</div>
+          </div>
+          <div class="card-sm" id="tech-spaced" style="cursor:pointer" onclick="selectTech(this,'spaced')">
+            <div style="font-size:13px;font-weight:600;color:var(--ink)">🔁 Spaced Repetition</div>
+            <div style="font-size:11px;color:var(--ink3);margin-top:4px">Review old first, then new material.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="text-align:center">
+        <div class="card-title">Session Timer</div>
+        <div class="timer-ring-wrap">
+          <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="var(--cream3)" stroke-width="3"/><circle id="swm-ring" cx="100" cy="100" r="90" fill="none" stroke="var(--gold)" stroke-width="3" stroke-dasharray="565" stroke-dashoffset="0" style="transition:stroke-dashoffset 1s linear"/></svg>
+          <div class="timer-center"><div class="timer-num" id="swm-time">50:00</div><div class="timer-mode" id="swm-mode-lbl">STUDY</div></div>
+        </div>
+        <div class="btns"><button class="btn primary" id="swm-btn" onclick="toggleSWM()">START</button><button class="btn" onclick="resetSWM()">RESET</button></div>
+        <div style="margin-top:16px;text-align:left;padding:12px;background:var(--cream2);border-radius:8px;font-size:11px;color:var(--ink3);line-height:1.6" id="tech-tip">Select a technique to see your coaching tip.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Session Notes</div>
+        <textarea id="swm-notes" rows="4" placeholder="What did you cover? What gaps did you find?..."></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn primary" style="flex:1" onclick="saveNote()">Save Note</button>
+          <button class="btn" style="flex:1" onclick="document.getElementById('swm-notes').value=''">Clear</button>
+        </div>
+        <div id="saved-notes" style="margin-top:10px;font-size:11px;color:var(--ink3)"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     TIMER
+════════════════════════════════════════ -->
+<div class="page" id="page-timer">
+  <div class="page-header"><h2>Deep Work Timer</h2><p>50-min blocks with brown noise and session counting.</p></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="mode-tabs">
+        <div class="mode-tab active" id="mt-50" onclick="setTimerMode(50,'DEEP FOCUS',this)">50 min</div>
+        <div class="mode-tab" id="mt-10" onclick="setTimerMode(10,'BREAK',this)">10 min</div>
+        <div class="mode-tab" id="mt-5" onclick="setTimerMode(5,'SHORT BREAK',this)">5 min</div>
+        <div class="mode-tab" id="mt-c" onclick="setTimerMode(0,'CUSTOM',this)">Custom</div>
+      </div>
+      <div id="custom-wrap" style="display:none;text-align:center;margin-bottom:12px">
+        <input type="number" id="custom-mins" value="50" min="1" max="180" style="width:80px;text-align:center"> min
+        <button class="btn" style="margin-left:8px" onclick="applyCustom()">Set</button>
+      </div>
+      <div class="timer-wrap">
+        <div class="timer-ring-wrap">
+          <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="var(--cream3)" stroke-width="3"/><circle id="main-ring" cx="100" cy="100" r="90" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="565" stroke-dashoffset="0" style="transition:stroke-dashoffset 1s linear"/></svg>
+          <div class="timer-center"><div class="timer-num" id="main-time">50:00</div><div class="timer-mode" id="main-lbl">DEEP FOCUS</div></div>
+        </div>
+        <div class="btns">
+          <button class="btn primary" id="main-btn" onclick="toggleMain()">START</button>
+          <button class="btn" onclick="resetMain()">RESET</button>
+        </div>
+        <div style="margin-top:16px;font-size:12px;color:var(--ink3);text-align:center">Sessions today: <strong id="pomo-count" style="color:var(--gold);font-size:16px">0</strong></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">🎵 Brown Noise</div>
+        <div class="noise-bars" id="noise-bars">
+          <div class="nb" style="animation-delay:0s;animation-duration:1.1s"></div>
+          <div class="nb" style="animation-delay:.1s;animation-duration:.85s"></div>
+          <div class="nb" style="animation-delay:.2s;animation-duration:1.3s"></div>
+          <div class="nb" style="animation-delay:.05s;animation-duration:.95s"></div>
+          <div class="nb" style="animation-delay:.15s;animation-duration:1.15s"></div>
+          <div class="nb" style="animation-delay:.25s;animation-duration:.75s"></div>
+          <div class="nb" style="animation-delay:.08s;animation-duration:1.0s"></div>
+          <div class="nb" style="animation-delay:.18s;animation-duration:.9s"></div>
+          <div class="nb" style="animation-delay:.3s;animation-duration:1.2s"></div>
+          <div class="nb" style="animation-delay:.12s;animation-duration:.8s"></div>
+        </div>
+        <button class="btn primary" id="noise-btn" onclick="toggleNoise()" style="width:100%;margin-bottom:12px">▶ Start Brown Noise</button>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:10px;font-family:var(--font-mono);color:var(--ink4)">VOL</span>
+          <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.35" style="flex:1" oninput="setVol(this.value)">
+          <span style="font-size:11px;font-family:var(--font-mono);color:var(--ink3);min-width:30px" id="vol-lbl">35%</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">⚡ Focus Checklist</div>
+        <div style="display:flex;flex-direction:column;gap:10px" id="checklist">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--ink2)"><input type="checkbox" style="width:16px;height:16px;accent-color:var(--gold)"> Phone on DND, face down</label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--ink2)"><input type="checkbox" style="width:16px;height:16px;accent-color:var(--gold)"> Water bottle ready</label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--ink2)"><input type="checkbox" style="width:16px;height:16px;accent-color:var(--gold)"> Notes / materials open</label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--ink2)"><input type="checkbox" style="width:16px;height:16px;accent-color:var(--gold)"> Brown noise on</label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--ink2)"><input type="checkbox" style="width:16px;height:16px;accent-color:var(--gold)"> Intention set (what am I studying?)</label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SUBJECTS
+════════════════════════════════════════ -->
+<div class="page" id="page-subjects">
+  <div class="page-header"><h2>Subjects & Progress</h2><p>Track hours and exam readiness per subject.</p></div>
+  <div class="card">
+    <div class="card-title">📊 Hours Studied This Week</div>
+    <div id="subj-rows">
+      <div class="subj-row"><div class="subj-name">Management Leadership</div><input type="number" class="subj-hrs-input" value="0" min="0" max="20" oninput="updateSubj('ml',this.value)"><div class="subj-bar"><div class="subj-fill" id="sb-ml" style="width:0%;background:var(--rust)"></div></div><div class="subj-pct" id="sp-ml">0h</div></div>
+      <div class="subj-row"><div class="subj-name">Cost Accounting</div><input type="number" class="subj-hrs-input" value="0" min="0" max="20" oninput="updateSubj('ca',this.value)"><div class="subj-bar"><div class="subj-fill" id="sb-ca" style="width:0%;background:var(--gold)"></div></div><div class="subj-pct" id="sp-ca">0h</div></div>
+      <div class="subj-row"><div class="subj-name">Business Law 2</div><input type="number" class="subj-hrs-input" value="0" min="0" max="20" oninput="updateSubj('bl',this.value)"><div class="subj-bar"><div class="subj-fill" id="sb-bl" style="width:0%;background:var(--blue2)"></div></div><div class="subj-pct" id="sp-bl">0h</div></div>
+      <div class="subj-row"><div class="subj-name">French</div><input type="number" class="subj-hrs-input" value="0" min="0" max="20" oninput="updateSubj('fr',this.value)"><div class="subj-bar"><div class="subj-fill" id="sb-fr" style="width:0%;background:var(--sage)"></div></div><div class="subj-pct" id="sp-fr">0h</div></div>
+      <div class="subj-row"><div class="subj-name">Int. Cases in Finance</div><input type="number" class="subj-hrs-input" value="0" min="0" max="20" oninput="updateSubj('if',this.value)"><div class="subj-bar"><div class="subj-fill" id="sb-if" style="width:0%;background:var(--ink3)"></div></div><div class="subj-pct" id="sp-if">0h</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">🎯 Exam Readiness (1–10)</div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:center;gap:10px"><div style="width:180px;font-size:12px;font-weight:600;color:var(--ink);flex-shrink:0">Management Leadership</div><input type="range" min="1" max="10" value="5" style="flex:1" oninput="document.getElementById('r-ml').textContent=this.value"><div style="font-family:var(--font-mono);font-size:14px;color:var(--gold);width:24px;text-align:right" id="r-ml">5</div></div>
+      <div style="display:flex;align-items:center;gap:10px"><div style="width:180px;font-size:12px;font-weight:600;color:var(--ink);flex-shrink:0">Cost Accounting</div><input type="range" min="1" max="10" value="5" style="flex:1" oninput="document.getElementById('r-ca').textContent=this.value"><div style="font-family:var(--font-mono);font-size:14px;color:var(--gold);width:24px;text-align:right" id="r-ca">5</div></div>
+      <div style="display:flex;align-items:center;gap:10px"><div style="width:180px;font-size:12px;font-weight:600;color:var(--ink);flex-shrink:0">Business Law 2</div><input type="range" min="1" max="10" value="5" style="flex:1" oninput="document.getElementById('r-bl').textContent=this.value"><div style="font-family:var(--font-mono);font-size:14px;color:var(--gold);width:24px;text-align:right" id="r-bl">5</div></div>
+      <div style="display:flex;align-items:center;gap:10px"><div style="width:180px;font-size:12px;font-weight:600;color:var(--ink);flex-shrink:0">French</div><input type="range" min="1" max="10" value="5" style="flex:1" oninput="document.getElementById('r-fr').textContent=this.value"><div style="font-family:var(--font-mono);font-size:14px;color:var(--gold);width:24px;text-align:right" id="r-fr">5</div></div>
+      <div style="display:flex;align-items:center;gap:10px"><div style="width:180px;font-size:12px;font-weight:600;color:var(--ink);flex-shrink:0">Int. Cases in Finance</div><input type="range" min="1" max="10" value="5" style="flex:1" oninput="document.getElementById('r-if').textContent=this.value"><div style="font-family:var(--font-mono);font-size:14px;color:var(--gold);width:24px;text-align:right" id="r-if">5</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SLEEP FIX
+════════════════════════════════════════ -->
+<div class="page" id="page-sleep">
+  <div class="page-header"><h2>Sleep Fix Protocol</h2><p>From 4am → midnight in 3 weeks. No cold turkey.</p></div>
+  <div class="alert info"><div class="alert-icon">😴</div><div class="alert-text"><strong style="color:var(--blue2)">Your pattern:</strong> Sleeping at 4–5am, waking at 2pm → missing Tuesday 8:30am and Friday 10:30am classes. The fix: shift 30 min earlier every 2 days. Your body can handle this without exhaustion.</div></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">📅 3-Week Shift Plan</div>
+      <div class="sleep-step current"><span>Now (Mar 19)</span><span class="target" style="color:var(--rust)">4:00am → 11:30am</span></div>
+      <div class="sleep-step future"><span>Mar 21–23</span><span class="target">3:30am → 11:00am</span></div>
+      <div class="sleep-step future"><span>Mar 24–26</span><span class="target">3:00am → 10:30am</span></div>
+      <div class="sleep-step future"><span>Mar 27–29</span><span class="target">2:00am → 10:00am</span></div>
+      <div class="sleep-step future"><span>Mar 30–Apr 1</span><span class="target">1:00am → 9:00am</span></div>
+      <div class="sleep-step future"><span>Apr 2–5</span><span class="target" style="color:var(--gold)">Midnight → 8:00am</span></div>
+      <div class="sleep-step future"><span>Apr 6+ (target)</span><span class="target" style="color:var(--sage)">11:30pm → 7:30am ✓</span></div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">🌙 Sleep Log</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div><label style="font-size:11px;color:var(--ink3)">Bedtime</label><input type="text" id="bed-in" placeholder="e.g. 02:30"></div>
+          <div><label style="font-size:11px;color:var(--ink3)">Wake time</label><input type="text" id="wake-in" placeholder="e.g. 10:00"></div>
+          <div><label style="font-size:11px;color:var(--ink3)">Quality (1–10): <span id="sq-val" style="color:var(--gold);font-family:var(--font-mono)">6</span></label><input type="range" min="1" max="10" value="6" oninput="document.getElementById('sq-val').textContent=this.value"></div>
+          <button class="btn primary" onclick="logSleep()">Log Tonight</button>
+        </div>
+        <div id="sleep-log-out" style="margin-top:12px;font-size:11px;color:var(--ink3)"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔒 Non-Negotiable Rules</div>
+        <div style="font-size:12px;color:var(--ink2);line-height:2.1">
+          ✅ Same wake time every day — even weekends<br>
+          ✅ No screens 30 min before target bedtime<br>
+          ✅ Dim lights 1 hour before bed<br>
+          ❌ No caffeine after 4pm<br>
+          ❌ No naps after 4pm<br>
+          ❌ No all-night gaming/social on weekends<br>
+          ❌ No heavy food within 2hrs of bed
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PEAK HOURS
+════════════════════════════════════════ -->
+<div class="page" id="page-peak">
+  <div class="page-header"><h2>Peak Hours Finder</h2><p>Rate your energy every 2 hours for 3 days to find your optimal study windows.</p></div>
+  <div class="card">
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <button class="btn primary" id="pd1" onclick="setPeakDay(1)">Day 1</button>
+      <button class="btn" id="pd2" onclick="setPeakDay(2)">Day 2</button>
+      <button class="btn" id="pd3" onclick="setPeakDay(3)">Day 3</button>
+    </div>
+    <div style="font-size:12px;color:var(--ink3);margin-bottom:14px">Rate your focus + energy from 1–5 at each time slot.</div>
+    <div class="grid-4" id="peak-grid" style="gap:8px"></div>
+    <div id="peak-result" style="margin-top:16px;padding:14px;background:var(--cream2);border-radius:8px;font-size:12px;color:var(--ink2);line-height:1.7;display:none"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     BROWN NOISE
+════════════════════════════════════════ -->
+<div class="page" id="page-noise">
+  <div class="page-header"><h2>Brown Noise Studio</h2><p>Deep, warm focus noise — easier on ears than white noise.</p></div>
+  <div class="card" style="text-align:center;padding:32px">
+    <div class="noise-bars" style="height:80px;margin-bottom:24px" id="nb2">
+      <div class="nb" style="animation-delay:0s;animation-duration:1.2s"></div>
+      <div class="nb" style="animation-delay:.1s;animation-duration:.9s"></div>
+      <div class="nb" style="animation-delay:.2s;animation-duration:1.4s"></div>
+      <div class="nb" style="animation-delay:.05s;animation-duration:1.0s"></div>
+      <div class="nb" style="animation-delay:.15s;animation-duration:.8s"></div>
+      <div class="nb" style="animation-delay:.25s;animation-duration:1.3s"></div>
+      <div class="nb" style="animation-delay:.08s;animation-duration:1.1s"></div>
+      <div class="nb" style="animation-delay:.18s;animation-duration:.7s"></div>
+      <div class="nb" style="animation-delay:.3s;animation-duration:1.5s"></div>
+      <div class="nb" style="animation-delay:.12s;animation-duration:.85s"></div>
+      <div class="nb" style="animation-delay:.22s;animation-duration:1.25s"></div>
+      <div class="nb" style="animation-delay:.04s;animation-duration:.95s"></div>
+    </div>
+    <button class="btn gold" id="nb2-btn" onclick="toggleNoise2()" style="font-size:14px;padding:12px 36px;margin-bottom:20px">▶ Play Brown Noise</button>
+    <div style="display:flex;align-items:center;gap:12px;max-width:360px;margin:0 auto">
+      <span style="font-size:10px;font-family:var(--font-mono);color:var(--ink4)">VOLUME</span>
+      <input type="range" id="nb2-vol" min="0" max="1" step="0.05" value="0.35" style="flex:1" oninput="setVol2(this.value)">
+      <span style="font-size:11px;font-family:var(--font-mono);color:var(--ink3);min-width:30px" id="nb2-lbl">35%</span>
+    </div>
+  </div>
+  <div class="grid-3">
+    <div class="card-sm" style="text-align:center"><div style="font-size:28px;margin-bottom:8px">🟤</div><div style="font-size:12px;font-weight:600;color:var(--ink);margin-bottom:4px">Brown Noise</div><div style="font-size:11px;color:var(--ink3)">Deep rumble. Blocks variable distractions.</div></div>
+    <div class="card-sm" style="text-align:center"><div style="font-size:28px;margin-bottom:8px">🧠</div><div style="font-size:12px;font-weight:600;color:var(--ink);margin-bottom:4px">Why it works</div><div style="font-size:11px;color:var(--ink3)">Consistent sound your brain learns to filter out.</div></div>
+    <div class="card-sm" style="text-align:center"><div style="font-size:28px;margin-bottom:8px">🎯</div><div style="font-size:12px;font-weight:600;color:var(--ink);margin-bottom:4px">Best use</div><div style="font-size:11px;color:var(--ink3)">30–50% volume paired with the Pomodoro timer.</div></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     TOOLS & NOTION
+════════════════════════════════════════ -->
+<div class="page" id="page-tools">
+  <div class="page-header"><h2>Tools & Notion Guide</h2><p>Your complete AI + tools routing map.</p></div>
+  <div class="card">
+    <div class="card-title">🤖 Which AI for What</div>
+    <div class="card-sm"><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px">📓 NotebookLM</div><div style="font-size:11px;color:var(--ink3);line-height:1.6">Upload your PDFs, slides, lecture notes → ask questions about YOUR materials → generate podcast summaries → best for building from your own notes.</div></div>
+    <div class="card-sm"><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px">🤖 Claude (here)</div><div style="font-size:11px;color:var(--ink3);line-height:1.6">Generate exam questions, MCQs, Feynman explanations, essay feedback, study plans. Your interactive study coach.</div></div>
+    <div class="card-sm"><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px">💬 ChatGPT</div><div style="font-size:11px;color:var(--ink3);line-height:1.6">First drafts of assignments, French grammar checking, broad brainstorming sessions.</div></div>
+    <div class="card-sm"><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px">🔷 Microsoft Copilot</div><div style="font-size:11px;color:var(--ink3);line-height:1.6">Summarise PowerPoint slides, format Word documents, build Excel spreadsheets for Cost Accounting.</div></div>
+    <div class="card-sm"><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px">✨ Gemini</div><div style="font-size:11px;color:var(--ink3);line-height:1.6">Summarise YouTube study videos, search for current case law examples, Google Drive integration.</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📝 Notion Setup — 5 Pages to Create</div>
+    <div class="card-sm"><div style="font-size:12px;font-weight:600;color:var(--ink)">1. 📅 Master Dashboard</div><div style="font-size:11px;color:var(--ink3);margin-top:4px">Links to all other pages. Countdown to next deadline. Set as homepage.</div></div>
+    <div class="card-sm"><div style="font-size:12px;font-weight:600;color:var(--ink)">2. 📚 Subject Notes (one per subject)</div><div style="font-size:11px;color:var(--ink3);margin-top:4px">Lecture notes, key concepts, flashcard bank, exam Q log. One page per subject.</div></div>
+    <div class="card-sm"><div style="font-size:12px;font-weight:600;color:var(--ink)">3. 🎯 Assignment Tracker (database)</div><div style="font-size:11px;color:var(--ink3);margin-top:4px">Subject | Assignment | Due Date | Status | % Complete. Sort by Due Date.</div></div>
+    <div class="card-sm"><div style="font-size:12px;font-weight:600;color:var(--ink)">4. 🃏 Flashcard Bank</div><div style="font-size:11px;color:var(--ink3);margin-top:4px">Term | Definition table. Tagged by subject. Export to Anki for spaced repetition.</div></div>
+    <div class="card-sm"><div style="font-size:12px;font-weight:600;color:var(--ink)">5. 📝 Daily Study Log</div><div style="font-size:11px;color:var(--ink3);margin-top:4px">Date | Subject | Technique | Hours | What I learned | Gaps found. Review Sundays.</div></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ─── MOBILE ───
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('hamburger').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ─── NAV ───
+function nav(id,el){
+  try{
+    document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+    document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});
+    var target=document.getElementById('page-'+id);
+    if(target){target.classList.add('active');}
+    if(el&&el.classList){el.classList.add('active');}
+    closeSidebar();
+    var main=document.getElementById('main');
+    if(main){main.scrollTop=0;}
+  }catch(e){console.error('nav error',e);}
+}
+function navBottom(id,btnId){
+  nav(id,null);
+  document.querySelectorAll('.bnav-item').forEach(function(b){b.classList.remove('active');});
+  var btn=document.getElementById(btnId);
+  if(btn) btn.classList.add('active');
+}
+
+// ─── CLOCK ───
+function tick(){
+  const now=new Date();
+  const pad=n=>String(n).padStart(2,'0');
+  document.getElementById('live-clock').textContent=`${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('live-date').textContent=`${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+}
+setInterval(tick,1000); tick();
+
+// ─── GREETING & COACH ───
+const coachMsgs=[
+  {q:"The secret of getting ahead is getting started. You have assignments due in days — start now, not later.",a:"Mark Twain (adapted)"},
+  {q:"Kaushik, discipline is choosing between what you want now and what you want most. Sleep at midnight. Wake at 8. Show up.",a:"Your Coach"},
+  {q:"You don't rise to the level of your goals — you fall to the level of your systems. This app is your system. Use it.",a:"James Clear"},
+  {q:"Hard work beats talent when talent doesn't work hard. You have the plan. Now execute.",a:"Tim Notke"},
+  {q:"The gym teaches you something school doesn't: consistency over intensity. Apply that to studying today.",a:"Your Coach"},
+  {q:"One 50-minute session done properly beats three hours of distracted reading. Quality over quantity, Kaushik.",a:"Your Coach"},
+  {q:"Champions are made in the moments when they want to quit but don't. That's this week for you.",a:"Your Coach"},
+];
+function setGreeting(){
+  const h=new Date().getHours();
+  const g=h<12?'Good morning':'h<17?Good afternoon':'Good evening';
+  document.getElementById('greeting').textContent=(h<12?'Good morning, Kaushik.':h<17?'Good afternoon, Kaushik.':'Good evening, Kaushik.');
+  document.getElementById('dash-sub').textContent=`${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})} — here's your command view.`;
+  const idx=new Date().getDay()%coachMsgs.length;
+  document.getElementById('coach-quote').textContent=`"${coachMsgs[idx].q}"`;
+  document.getElementById('coach-attr').textContent=`— ${coachMsgs[idx].a}`;
+}
+setGreeting();
+
+// ─── COUNTDOWNS ───
+const TODAY=new Date(2026,2,19);
+function daysTo(y,m,d){return Math.round((new Date(y,m-1,d)-TODAY)/86400000);}
+function initCountdowns(){
+  const ml=daysTo(2026,3,21),ca=daysTo(2026,3,25),bl=daysTo(2026,3,26);
+  const blE=daysTo(2026,4,17),caE=daysTo(2026,4,24);
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  set('ml-cd',ml); set('ca-cd',ca); set('bl-cd',bl);
+  set('ml-d',ml+'d'); set('ca-d',ca+'d'); set('bl-d',bl+'d');
+  set('ml-dd',ml+'d left'); set('ca-dd',ca+'d left'); set('bl-dd',bl+'d left');
+  set('s-next',ml); set('s-finals',blE);
+  set('bl-exam',blE+'d'); set('ca-exam',caE+'d');
+  if(ml<=3) document.getElementById('crisis-alert').style.display='flex';
+  else document.getElementById('crisis-alert').style.display='none';
+}
+initCountdowns();
+
+// ─── TODAY'S PLAN ───
+const plans={
+  0:{gym:'REST day',sleep:'Bed by 11:30pm — big week ahead',tasks:['10:00 Review all 5 subjects','14:00 Prep French/Finance for Thu','16:00 Practice MCQs','19:00 Wind down — bed by midnight']},
+  1:{gym:'Chest + Triceps (5:30pm)',sleep:'Bed by 1:30am (shift -30min)',tasks:['09:00 Management Leadership — URGENT','14:00 Family time','15:30 Cost Accounting','17:30 GYM','21:30 Study block']},
+  2:{gym:'Biceps + Back (8pm)',sleep:'CRITICAL — class at 8:30am! Bed by 11:30pm',tasks:['08:30 CLASS — do not miss','11:00 Cost Accounting','15:30 Business Law 2','20:00 GYM','21:30 Light review']},
+  3:{gym:'Legs + Abs + Shoulders (8pm)',sleep:'Bed by 1:00am',tasks:['09:30 French + Finance prep (due today)','14:00 Family','15:00 Deep study block','17:30 Club','20:00 GYM']},
+  4:{gym:'Chest + Triceps (8pm — late)',sleep:'Bed by 12:30am',tasks:['09:30 French/Finance (DUE TODAY)','14:00 Family','15:00 Business Law 2','20:00 GYM']},
+  5:{gym:'Biceps + Back (8pm)',sleep:'CRITICAL — class at 10:30am! Bed by midnight',tasks:['10:30 CLASS — do not miss','12:30 Study block','14:30 Club','20:00 GYM']},
+  6:{gym:'Legs + Abs + Shoulders (8pm)',sleep:'Bed by 12:30am',tasks:['09:30 Heavy study — Cost Accounting','14:00 Business Law 2','17:00 Break','20:00 GYM']}
+};
+function loadTodaysPlan(){
+  const d=new Date().getDay();
+  const p=plans[d]||plans[1];
+  document.getElementById('gym-today').textContent=p.gym;
+  document.getElementById('sleep-target').textContent=p.sleep;
+  document.getElementById('todays-plan').innerHTML=p.tasks.map(t=>`<div style="display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;color:var(--ink2)"><span style="color:var(--gold);font-family:var(--font-mono);font-size:10px;margin-top:2px;flex-shrink:0">→</span>${t}</div>`).join('');
+}
+loadTodaysPlan();
+
+// ─── HIGHLIGHT TODAY ───
+const dayMap={0:'sun',1:'mon',2:'tue',3:'wed',4:'thu',5:'fri',6:'sat'};
+const todayEl=document.getElementById('dl-'+dayMap[new Date().getDay()]);
+if(todayEl)todayEl.classList.add('today');
+
+// ─── AI STUDY QUESTIONS ───
+let aiSubject='Management Leadership', aiQtype='mcq';
+function selectAiSubject(el,subj){
+  document.querySelectorAll('#ai-subject-pills .pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active'); aiSubject=subj;
+}
+function selectQtype(el,type){
+  document.querySelectorAll('#ai-qtype-tabs .pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active'); aiQtype=type;
+}
+async function generateQuestion(){
+  const topic=document.getElementById('ai-topic').value.trim();
+  const out=document.getElementById('q-output');
+  out.innerHTML='<span class="loading">Generating<span class="thinking-dots"><span>.</span><span>.</span><span>.</span></span></span>';
+  out.className='q-output loading';
+  const qtypeLabels={mcq:'5 MCQ questions with 4 options each (A,B,C,D) and indicate the correct answer after each question',exam:'3 exam-style essay/short answer questions suitable for a university exam',case:'a realistic case study scenario followed by 3 analytical questions','feynman':'a simple explanation of the core concept as if explaining to a 10-year-old, then list 3 questions to test understanding',flashcard:'8 flashcard-style Q&A pairs for key terms and concepts'};
+  const prompt=`You are an expert university tutor. Generate ${qtypeLabels[aiQtype]} for the subject: ${aiSubject}.${topic?` Focus specifically on: ${topic}.`:''} Format clearly and numbered. Be specific, exam-relevant, and appropriately challenging for a university student.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    const text=data.content?.map(c=>c.text||'').join('')||'Error generating questions. Please try again.';
+    out.className='q-output';
+    out.textContent=text;
+  }catch(e){
+    out.className='q-output';
+    out.textContent='Could not connect to AI. Check your internet connection and try again.';
+  }
+}
+function copyQ(){
+  const t=document.getElementById('q-output').textContent;
+  navigator.clipboard.writeText(t).then(()=>alert('Copied to clipboard!'));
+}
+function saveToFlashcards(){
+  const t=document.getElementById('q-output').textContent;
+  if(!t||t.includes('appear here')) return;
+  const lines=t.split('\n').filter(l=>l.trim());
+  let added=0;
+  lines.forEach((l,i)=>{
+    if(l.match(/^Q\d*[:.]/i)||l.match(/^\d+\./)){
+      const q=l.replace(/^Q\d*[:.]\s*/i,'').replace(/^\d+\.\s*/,'').trim();
+      const a=lines[i+1]?.replace(/^A[:.]\s*/i,'').trim()||'See full output';
+      if(q) addFC(aiSubject,q,a);
+      added++;
+    }
+  });
+  if(added===0){addFC(aiSubject,'AI Generated Questions',t.substring(0,200)+'...');added=1;}
+  alert(`${added} card(s) saved to Flashcards!`);
+}
+
+// ─── FLASHCARDS ───
+let flashcards=JSON.parse(localStorage.getItem('k_fc')||'[]');
+let fcFilter='All', fcIdx=0, fcFlipped=false;
+
+function saveFC(){localStorage.setItem('k_fc',JSON.stringify(flashcards));}
+function addFC(subj,q,a){flashcards.push({subj,q,a,hard:false});saveFC();renderFC();}
+function addFlashcard(){
+  const s=document.getElementById('fc-subject').value;
+  const q=document.getElementById('fc-q').value.trim();
+  const a=document.getElementById('fc-a').value.trim();
+  if(!q||!a){alert('Please fill in both question and answer.');return;}
+  addFC(s,q,a);
+  document.getElementById('fc-q').value='';
+  document.getElementById('fc-a').value='';
+  alert('Card added!');
+}
+function filterFC(el,f){
+  document.querySelectorAll('#fc-filter-pills .pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active'); fcFilter=f; fcIdx=0; renderFC();
+}
+function getFiltered(){return fcFilter==='All'?flashcards:flashcards.filter(c=>c.subj===fcFilter);}
+function renderFC(){
+  const cards=getFiltered();
+  const total=flashcards.length, hard=flashcards.filter(c=>c.hard).length;
+  document.getElementById('fc-total').textContent=total;
+  document.getElementById('fc-hard').textContent=hard;
+  if(cards.length===0){
+    document.getElementById('fc-front-text').textContent='No cards yet. Add some above!';
+    document.getElementById('fc-back-text').textContent='—';
+    document.getElementById('fc-counter').textContent='0 / 0';
+    return;
+  }
+  if(fcIdx>=cards.length)fcIdx=0;
+  const c=cards[fcIdx];
+  document.getElementById('fc-front-text').textContent=c.q;
+  document.getElementById('fc-back-text').textContent=c.a;
+  document.getElementById('fc-counter').textContent=`${fcIdx+1} / ${cards.length}`;
+  fcFlipped=false;
+  document.getElementById('current-fc').classList.remove('flipped');
+}
+function flipCard(){document.getElementById('current-fc').classList.toggle('flipped');fcFlipped=!fcFlipped;}
+function nextCard(){fcIdx=(fcIdx+1)%Math.max(getFiltered().length,1);renderFC();}
+function prevCard(){fcIdx=(fcIdx-1+Math.max(getFiltered().length,1))%Math.max(getFiltered().length,1);renderFC();}
+function markHard(){const cards=getFiltered();if(!cards[fcIdx])return;const real=flashcards.indexOf(cards[fcIdx]);if(real>-1)flashcards[real].hard=true;saveFC();renderFC();nextCard();}
+function markEasy(){const cards=getFiltered();if(!cards[fcIdx])return;const real=flashcards.indexOf(cards[fcIdx]);if(real>-1)flashcards[real].hard=false;saveFC();nextCard();}
+function clearHard(){flashcards.forEach(c=>c.hard=false);saveFC();renderFC();}
+renderFC();
+
+// ─── STUDY WITH ME TIMER ───
+let swmRunning=false,swmInterval=null,swmTotal=50*60,swmRemain=50*60;
+const techTips={
+  feynman:'<strong>Feynman tip:</strong> Write the topic on a blank page. Explain it in simple words. Circle anything you struggle to explain — those are your study gaps.',
+  active:'<strong>Active Recall tip:</strong> Cover your notes completely. Write everything you remember. Then check. Only the material you struggle to recall needs re-study.',
+  exam:'<strong>Exam mode:</strong> Set a strict timer. No checking notes mid-question. Treat every practice as real. Review only after.',
+  spaced:'<strong>Spaced rep tip:</strong> Start with yesterday\'s material (10 min). Then new content. The spacing between reviews IS the learning.'
+};
+function selectTech(el,t){
+  document.querySelectorAll('#page-studywithme .card-sm[id^=tech]').forEach(c=>{c.style.borderColor='var(--border)';});
+  el.style.borderColor='var(--gold)';
+  document.getElementById('tech-tip').innerHTML=techTips[t]||'';
+}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function toggleSWM(){
+  if(swmRunning){clearInterval(swmInterval);swmRunning=false;document.getElementById('swm-btn').textContent='RESUME';}
+  else{
+    swmRunning=true;document.getElementById('swm-btn').textContent='PAUSE';
+    swmInterval=setInterval(()=>{
+      swmRemain--;
+      if(swmRemain<=0){clearInterval(swmInterval);swmRunning=false;swmRemain=swmTotal;document.getElementById('swm-btn').textContent='START';}
+      document.getElementById('swm-time').textContent=fmt(swmRemain);
+      document.getElementById('swm-ring').style.strokeDashoffset=565*(1-swmRemain/swmTotal);
+    },1000);
+  }
+}
+function resetSWM(){clearInterval(swmInterval);swmRunning=false;swmRemain=swmTotal;document.getElementById('swm-time').textContent=fmt(swmRemain);document.getElementById('swm-btn').textContent='START';document.getElementById('swm-ring').style.strokeDashoffset=0;}
+
+let savedNotes=[];
+function saveNote(){
+  const n=document.getElementById('swm-notes').value.trim();
+  if(!n)return;
+  const s=document.getElementById('swm-subject').value;
+  savedNotes.push({s,n,t:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})});
+  document.getElementById('saved-notes').innerHTML=savedNotes.map(x=>`<div style="padding:6px;background:var(--cream2);border-radius:5px;margin-top:6px"><span style="font-size:10px;font-family:var(--font-mono);color:var(--gold)">[${x.t}] ${x.s}</span><br><span style="font-size:11px;color:var(--ink2)">${x.n}</span></div>`).join('');
+  document.getElementById('swm-notes').value='';
+}
+
+// ─── MAIN TIMER ───
+let mainRunning=false,mainInterval=null,mainTotal=50*60,mainRemain=50*60,pomoCnt=0;
+function setTimerMode(mins,lbl,el){
+  document.querySelectorAll('.mode-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('custom-wrap').style.display=mins===0?'block':'none';
+  if(mins>0){mainTotal=mins*60;resetMain();document.getElementById('main-lbl').textContent=lbl;}
+}
+function applyCustom(){
+  const m=parseInt(document.getElementById('custom-mins').value)||50;
+  mainTotal=m*60; resetMain();
+}
+function toggleMain(){
+  if(mainRunning){clearInterval(mainInterval);mainRunning=false;document.getElementById('main-btn').textContent='RESUME';}
+  else{
+    mainRunning=true;document.getElementById('main-btn').textContent='PAUSE';
+    mainInterval=setInterval(()=>{
+      mainRemain--;
+      if(mainRemain<=0){clearInterval(mainInterval);mainRunning=false;pomoCnt++;document.getElementById('pomo-count').textContent=pomoCnt;document.getElementById('s-sessions').textContent=pomoCnt;mainRemain=mainTotal;document.getElementById('main-btn').textContent='START';}
+      document.getElementById('main-time').textContent=fmt(mainRemain);
+      document.getElementById('main-ring').style.strokeDashoffset=565*(1-mainRemain/mainTotal);
+    },1000);
+  }
+}
+function resetMain(){clearInterval(mainInterval);mainRunning=false;mainRemain=mainTotal;document.getElementById('main-time').textContent=fmt(mainRemain);document.getElementById('main-btn').textContent='START';document.getElementById('main-ring').style.strokeDashoffset=0;}
+
+// ─── SUBJECT PROGRESS ───
+function updateSubj(id,v){
+  const pct=Math.min((v/20)*100,100);
+  document.getElementById('sb-'+id).style.width=pct+'%';
+  document.getElementById('sp-'+id).textContent=v+'h';
+}
+
+// ─── BROWN NOISE ───
+let actx=null,nSrc=null,gainN=null,noiseOn=false;
+function mkBrown(ctx){
+  const buf=ctx.createBuffer(1,4096,ctx.sampleRate),d=buf.getChannelData(0);
+  let lo=0;for(let i=0;i<4096;i++){const w=(Math.random()*2-1);d[i]=(lo+(0.02*w))/1.02;lo=d[i];d[i]*=3.5;}
+  const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;return s;
+}
+function startNoise(){
+  if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+  gainN=actx.createGain();gainN.gain.value=parseFloat(document.getElementById('vol-slider')?.value||0.35);
+  nSrc=mkBrown(actx);nSrc.connect(gainN);gainN.connect(actx.destination);nSrc.start();noiseOn=true;
+}
+function stopNoise(){if(nSrc){nSrc.stop();nSrc=null;}noiseOn=false;}
+function toggleNoise(){
+  if(noiseOn){stopNoise();document.getElementById('noise-btn').textContent='▶ Start Brown Noise';}
+  else{startNoise();document.getElementById('noise-btn').textContent='■ Stop Brown Noise';}
+}
+function toggleNoise2(){
+  if(noiseOn){stopNoise();document.getElementById('nb2-btn').textContent='▶ Play Brown Noise';}
+  else{startNoise();document.getElementById('nb2-btn').textContent='■ Stop Brown Noise';}
+}
+function setVol(v){if(gainN)gainN.gain.value=v;document.getElementById('vol-lbl').textContent=Math.round(v*100)+'%';}
+function setVol2(v){if(gainN)gainN.gain.value=v;document.getElementById('nb2-lbl').textContent=Math.round(v*100)+'%';}
+
+// ─── SLEEP LOG ───
+let sleepLogs=[];
+function logSleep(){
+  const b=document.getElementById('bed-in').value,w=document.getElementById('wake-in').value;
+  if(!b||!w){alert('Fill in both bedtime and wake time.');return;}
+  const q=document.querySelector('#page-sleep input[type=range]').value;
+  sleepLogs.push({b,w,q,date:new Date().toLocaleDateString('en-GB')});
+  document.getElementById('sleep-log-out').innerHTML=sleepLogs.map(l=>`<div style="padding:6px 8px;background:var(--cream2);border-radius:6px;margin-top:6px;font-family:var(--font-mono);font-size:11px">${l.date}: Bed ${l.b} → Wake ${l.w} | Quality ${l.q}/10</div>`).join('');
+  document.getElementById('bed-in').value='';document.getElementById('wake-in').value='';
+}
+
+// ─── PEAK HOURS ───
+let peakDay=1;
+const peakTimes=['10am','12pm','2pm','4pm','6pm','8pm','10pm','12am'];
+const peakData={1:{},2:{},3:{}};
+function setPeakDay(d){
+  peakDay=d;
+  document.querySelectorAll('[id^=pd]').forEach((b,i)=>{b.className=i+1===d?'btn primary':'btn';});
+  renderPeak();
+}
+function renderPeak(){
+  const g=document.getElementById('peak-grid');
+  g.innerHTML=peakTimes.map((t,i)=>{
+    const v=peakData[peakDay][i];
+    return `<div class="peak-slot${v?' rated':''}">
+      <div class="ptime">${t}</div>
+      <div class="pscore">${v||'—'}</div>
+      <div class="peak-rating-btns">
+        ${[1,2,3,4,5].map(r=>`<button class="prb${v==r?' sel':''}" onclick="ratePeak(${i},${r})">${r}</button>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+function ratePeak(slot,rating){
+  peakData[peakDay][slot]=rating;
+  renderPeak();
+  const allRated=Object.values(peakData).every(d=>Object.keys(d).length>=4);
+  if(allRated){
+    const avgs={};
+    peakTimes.forEach((t,i)=>{
+      const vals=[peakData[1][i],peakData[2][i],peakData[3][i]].filter(v=>v!=null);
+      if(vals.length)avgs[t]=vals.reduce((a,b)=>a+b,0)/vals.length;
+    });
+    const sorted=Object.entries(avgs).sort((a,b)=>b[1]-a[1]);
+    const top=sorted.slice(0,3).map(([t,v])=>`<strong>${t}</strong> (avg ${v.toFixed(1)}/5)`).join(', ');
+    const pr=document.getElementById('peak-result');
+    pr.style.display='block';
+    pr.innerHTML=`<strong style="color:var(--gold)">Your peak windows:</strong> ${top}.<br><br>Schedule Management Leadership, Cost Accounting, and Business Law 2 in these windows. Use lower-energy times for French and Finance review.`;
+  }
+}
+renderPeak();
+</script>
+<!-- BOTTOM NAV (mobile) -->
+<div class="bottom-nav">
+  <div class="bottom-nav-items">
+    <button class="bnav-item active" id="bn-dashboard" onclick="navBottom('dashboard','bn-dashboard')">
+      <span class="bnav-icon">⚡</span>Home
+    </button>
+    <button class="bnav-item" id="bn-schedule" onclick="navBottom('schedule','bn-schedule')">
+      <span class="bnav-icon">📅</span>Schedule
+    </button>
+    <button class="bnav-item" id="bn-ai" onclick="navBottom('ai','bn-ai')">
+      <span class="bnav-icon">🤖</span>AI Study
+    </button>
+    <button class="bnav-item" id="bn-timer" onclick="navBottom('timer','bn-timer')">
+      <span class="bnav-icon">⏱</span>Timer
+    </button>
+    <button class="bnav-item" id="bn-flashcards" onclick="navBottom('flashcards','bn-flashcards')">
+      <span class="bnav-icon">🃏</span>Cards
+    </button>
+    <button class="bnav-item" id="bn-sleep" onclick="navBottom('sleep','bn-sleep')">
+      <span class="bnav-icon">😴</span>Sleep
+    </button>
+  </div>
+</div>
+
+</body>
+</html>
